@@ -3,7 +3,7 @@
 #include <variant>
 #include <stdexcept>
 // Include test.cpp functionality
-#include "test-oj.cpp"
+#include "../expired/test-oj.cpp"
 
 PY_OJ rec_add(PY_OJ a, PY_OJ b) {
   if (PY_COMPARE(a, std::equal_to<>(), PY_OJ(0))) {

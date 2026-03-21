@@ -1,24 +1,46 @@
+# py-c
+
 ### Layout
 
-input.py: Python code
+current/: active translator, runtime, and Python samples
 
-python-c.py: Lexer, Parser, Transpiler
+output/: generated C++ output files and compiled output binaries
 
-test-oj.cpp: Python functionality and typing in C++
+PY-IN.py: active Python input
 
-output.cpp: Translated code
+PY2-CPP.py: active lexer, parser, transpiler
 
-### More funtionality but unstable
+PY2.cpp: active Python functionality and typing in C++
 
-PY2-CPP.py: Lexer, Parser, Transpiler
+PY-OUT.cpp: active translated C++ output
 
-PY2.cpp: Python functionality and typing in C++
+### PY2 path
+
+Uses:
+
+- `current/PY-IN.py`
+- `current/PY2-CPP.py`
+- `current/PY2.cpp`
+- `output/PY-OUT.cpp`
+
+Run:
+
+```bash
+python3 current/PY2-CPP.py
+clang++ -std=c++17 output/PY-OUT.cpp -o output/test && ./output/test
+```
+
+Optional extra sample:
+
+- `PY-IN-stable.py`
+
+If you want to use the stable sample input, copy its contents into `current/PY-IN.py` before running `current/PY2-CPP.py`.
 
 ### Commands
 
-python3 python-c.py
+python3 expired/python-c.py
 
-clang++ -std=c++17 output.cpp -o test && ./test
+clang++ -std=c++17 output/output.cpp -o output/test && ./output/test
 
 ### Functionality
 
@@ -139,7 +161,7 @@ The output C++ code for the function above
 #include <variant>
 #include <stdexcept>
 // Include PY.cpp functionality
-#include "PY2.cpp"
+#include "../current/PY2.cpp"
 
 PY_OJ rec_add(PY_OJ a, PY_OJ b) {
   if (PY_COMPARE(a, std::equal_to<>(), PY_OJ(0))) {

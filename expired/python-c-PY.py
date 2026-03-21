@@ -1,4 +1,5 @@
 import ast
+from pathlib import Path
 
 class PythonToCConverter(ast.NodeVisitor):
     def __init__(self):
@@ -24,7 +25,7 @@ class PythonToCConverter(ast.NodeVisitor):
     def visit_Assign(self, node):
         target = self.visit(node.targets[0])
         value = self.visit(node.value)
-        self.c_code.append(f"{self.indent()}auto {target} = {value};")
+        self.c_code.append(f"{self.indent()}PY_OJ {target} = {value};")
 
     def visit_BinOp(self, node):
         left = self.visit(node.left)
@@ -58,14 +59,7 @@ class PythonToCConverter(ast.NodeVisitor):
 
     def visit_Compare(self, node):
         left = self.visit(node.left)
-        op = {
-            ast.Eq: 'std::equal_to<>()', 
-            ast.NotEq: 'std::not_equal_to<>()',
-            ast.Lt: 'std::less<>()', 
-            ast.LtE: 'std::less_equal<>()', 
-            ast.Gt: 'std::greater<>()', 
-            ast.GtE: 'std::greater_equal<>()'
-        }.get(type(node.ops[0]), '?')
+        op = {ast.Eq: '==', ast.LtE: '<=', ast.GtE: '>=', ast.Lt: '<', ast.Gt: '>'}.get(type(node.ops[0]), '?')
         right = self.visit(node.comparators[0])
         return f"PY_COMPARE({left}, {op}, {right})"
 
@@ -93,7 +87,10 @@ class PythonToCConverter(ast.NodeVisitor):
 
     def generate_main(self):
         self.c_code.append("int main() {")
+        self.indent_level += 1
         self.c_code.append("    py_main();")
+        # Add main function content here
+        self.indent_level -= 1
         self.c_code.append("    return 0;")
         self.c_code.append("}")
 
@@ -112,8 +109,11 @@ def write_file(file_path, content):
     with open(file_path, 'w') as file:
         file.write(content)
 
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+
 # Read from file
-input_file_path = 'input.py'  # Adjust this to your input file path
+input_file_path = BASE_DIR / 'input.py'  # Adjust this to your input file path
 python_code = read_file(input_file_path)
 
 # Convert to C++
@@ -125,12 +125,12 @@ cpp_code = '''#include <iostream>
 #include <variant>
 #include <stdexcept>
 // Include test.cpp functionality
-#include "test-oj.cpp"
+#include "../expired/test.cpp"
 
 ''' + cpp_code
 
 # Write to output file
-output_file_path = 'output.cpp'
+output_file_path = ROOT_DIR / 'output' / 'output-expired.cpp'
 write_file(output_file_path, cpp_code)
 print(f"C++ code has been written to {output_file_path}")
 print(cpp_code)

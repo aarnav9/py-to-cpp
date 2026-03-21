@@ -1,4 +1,5 @@
 import ast
+from pathlib import Path
 
 class PythonToCConverter(ast.NodeVisitor):
     def __init__(self):
@@ -112,8 +113,11 @@ def write_file(file_path, content):
     with open(file_path, 'w') as file:
         file.write(content)
 
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+
 # Read from file
-input_file_path = 'PY-IN.py'  # Adjust this to your input file path
+input_file_path = BASE_DIR / 'PY-IN.py'  # Adjust this to your input file path
 python_code = read_file(input_file_path)
 
 # Convert to C++
@@ -125,12 +129,12 @@ cpp_code = '''#include <iostream>
 #include <variant>
 #include <stdexcept>
 // Include PY.cpp functionality
-#include "PY.cpp"
+#include "../expired/PY.cpp"
 
 ''' + cpp_code
 
 # Write to output file
-output_file_path = 'PY-OUT.cpp'
+output_file_path = ROOT_DIR / 'output' / 'PY-OUT-expired.cpp'
 write_file(output_file_path, cpp_code)
 print(f"C++ code has been written to {output_file_path}")
 print(cpp_code)
